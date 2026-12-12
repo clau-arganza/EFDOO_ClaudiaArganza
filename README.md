@@ -1,62 +1,40 @@
 # Invernadero inteligente
 
-Aplicación web en Python para simular el control de temperatura, humedad del
-suelo e iluminación de un invernadero. La interfaz está desarrollada con
-NiceGUI y la persistencia se realiza mediante SQLite.
+Aplicación web en Python para simular y controlar la temperatura, la humedad del suelo y la iluminación de un invernadero. La interfaz está hecha con NiceGUI y SQLite guarda el historial y la configuración.
 
-## Ejecución en macOS
+## Ejecutar en macOS
 
-Se requiere Python 3.10 o posterior. Desde la carpeta del proyecto:
+Con Python 3.13 instalado, abre la terminal en la carpeta del proyecto y ejecuta estos comandos. La creación del entorno y la instalación de dependencias solo hacen falta la primera vez.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python app.py
+python3.13 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
+./.venv/bin/python app.py
 ```
 
-Abre `http://localhost:8080`. La base de datos `invernadero.db` se crea
-automáticamente al iniciar la aplicación.
+Abre [el panel](http://127.0.0.1:8080) y deja la terminal abierta. Para detener la aplicación, pulsa **Control + C**. El archivo `invernadero.db` se crea automáticamente al arrancar. Si ya existe, se conserva su historial.
 
-## Funcionamiento
+## Qué se puede hacer desde el panel
 
-- La simulación actualiza los sensores cada dos segundos. Si un equipo está
-  encendido, su efecto se refleja en las siguientes lecturas.
-- Cada sistema tiene un umbral de encendido, otro de apagado y una franja
-  en la que se permite su funcionamiento. Se admiten franjas que cruzan
-  medianoche. Dos horas iguales representan disponibilidad todo el día.
-- Una alerta se registra cuando se alcanza el umbral de encendido. Puede
-  aparecer fuera del horario permitido del equipo. El usuario puede marcarla
-  como revisada. La resolución se registra al salir del umbral de alerta.
-- SQLite guarda las lecturas, los cambios de estado de los equipos, las
-  alertas y la configuración.
-- Los botones de simulación permiten reproducir una ola de calor, suelo seco
-  o poca luz durante la presentación.
+- **Consultar los sensores.** El panel muestra las lecturas cada dos segundos. Al abrir una tarjeta, se ven los valores de la última hora, el mínimo, el máximo y la media. La barra indica el objetivo del perfil y los límites de riesgo. **¿Por qué pasa esto?** explica la lectura y la respuesta del equipo.
+- **Ver el estado de la planta.** La planta permanece visible al hacer scroll y cambia de aspecto según el estado más desfavorable de los sensores. Un mensaje identifica el sensor y la lectura que provocan el cambio. El diseño se adapta al ancho de la pantalla y el selector **Vista previa** permite probar tamaños de ordenador, tablet y móvil.
+- **Recibir y revisar avisos.** Las alarmas críticas aparecen en el centro de la pantalla. Se registran en el historial y se pueden marcar como revisadas. Si la lectura sale del rango de riesgo, la alarma puede resolverse aunque siga pendiente de revisión.
+- **Ajustar un perfil de cultivo.** Los perfiles **General**, **Tomate (demo)** y **Lechuga (demo)** cambian las referencias del panel y los límites de alarma crítica. Sus valores son ilustrativos y editables. Los horarios y umbrales de los equipos se ajustan por separado.
+- **Programar los equipos.** La climatización, el riego y la iluminación tienen un umbral de encendido, otro de apagado y una franja horaria. Dos horas iguales permiten funcionamiento durante todo el día. El riego manual admite 10, 20 o 30 segundos y termina al agotarse el tiempo, alcanzar el límite superior de humedad o pulsar **Detener riego**.
+- **Consultar el parte de 24 horas.** Muestra la temperatura mínima y su hora, los riegos manuales iniciados, las alertas críticas y las que están pendientes de revisión. Desde el último incidente se puede abrir su gráfica. Si hay menos de 24 horas de datos, el parte indica cuándo se hicieron la primera y la última lectura del periodo.
 
-Los valores iniciales sirven para la simulación y pueden modificarse
-desde el panel.
+## Prueba rápida
+
+1. Pulsa **Caída de temperatura** y observa la alarma y el cambio en la planta.
+2. Pulsa **Entendido** y abre la tarjeta **Temperatura** para consultar la lectura y el diagnóstico.
+3. Abre **Parte de 24 horas** y pulsa **Ver gráfica** para recuperar el incidente.
 
 ## Arquitectura
 
-`app.py` crea la interfaz y ejecuta la simulación periódica. `invernadero.py`
-contiene el modelo y el acceso a SQLite. `Invernadero` coordina cada ciclo
-y delega las lecturas en los sensores, las decisiones de encendido en los
-sistemas automáticos y el registro en `BaseDatos`.
-
-- **Abstracción.** `Sensor` define la interfaz común para medir y exige
-  que sus subclases implementen `variacion()`.
-- **Herencia.** Los sensores de temperatura, humedad y luz heredan de
-  `Sensor`.
-- **Polimorfismo.** Cada sistema utiliza `medir()` con su sensor. La
-  implementación de `variacion()` depende del tipo de sensor.
-- **Encapsulamiento.** La lectura y el estado del equipo se consultan
-  mediante propiedades. Se modifican a través de métodos del modelo.
-- **Excepciones.** El panel informa de configuraciones inválidas y errores
-  de SQLite. Los registros de un ciclo se escriben en una transacción.
-
-La simulación utiliza una tarea asíncrona que cede el control entre ciclos.
-Cada pestaña actualiza su vista a partir del mismo estado, por lo que abrir
-otra pestaña no inicia otra simulación.
+- `app.py` construye la interfaz con NiceGUI y ejecuta la simulación en una tarea asíncrona compartida entre pestañas.
+- `invernadero.py` contiene el modelo de sensores, los equipos automáticos, los perfiles y el acceso a SQLite. `Invernadero` coordina cada ciclo y delega las lecturas, las decisiones de encendido y el registro en las clases correspondientes.
+- `Sensor` es la clase abstracta. Los tres tipos de sensor heredan de ella e implementan su propia `variacion()`. El controlador usa la misma llamada `medir()` para todos, lo que permite aplicar polimorfismo.
+- `SistemaAutomatico` encapsula el estado del equipo y evalúa sus umbrales y su horario. `RangosSensor` define los límites de cada perfil. `BaseDatos` guarda las lecturas y los eventos de cada ciclo en una transacción.
 
 ## Diagrama de clases
 
@@ -64,40 +42,30 @@ otra pestaña no inicia otra simulación.
 classDiagram
     class Sensor {
         <<abstract>>
-        +valor
         +medir(equipo_activo)
         +variacion(equipo_activo)
     }
-    class SensorTemperatura
-    class SensorHumedad
-    class SensorLuz
-    class Horario {
-        +desde
-        +hasta
-        +permite(momento)
-    }
     class SistemaAutomatico {
-        +activo
         +configurar(encendido, apagado, horario)
-        +evaluar(momento)
+        +evaluar(momento, manual)
     }
     class Invernadero {
         +ciclo()
-        +simular_calor()
-        +simular_suelo_seco()
-        +simular_poca_luz()
+        +guardar_perfil(nombre, rangos)
+        +iniciar_riego_manual(segundos)
     }
     class BaseDatos {
         +registrar_ciclo(momento, sistemas, cambios)
-        +guardar_configuracion(sistema)
-        +revisar_alerta(identificador)
+        +datos_incidente(identificador, sensor)
+        +parte_24_horas()
     }
 
     Sensor <|-- SensorTemperatura
     Sensor <|-- SensorHumedad
     Sensor <|-- SensorLuz
+    Sensor --> RangosSensor
+    SistemaAutomatico --> Sensor
+    SistemaAutomatico *-- Horario
     Invernadero "1" *-- "3" SistemaAutomatico
-    SistemaAutomatico "1" --> "1" Sensor
-    SistemaAutomatico "1" *-- "1" Horario
-    Invernadero "1" --> "1" BaseDatos
+    Invernadero --> BaseDatos
 ```
