@@ -2,9 +2,11 @@
 
 Aplicación web en Python para simular y controlar la temperatura, la humedad del suelo y la iluminación de un invernadero. La interfaz está hecha con NiceGUI y SQLite guarda el historial y la configuración.
 
-## Ejecutar en macOS
+## Cómo ejecutar el proyecto
 
-Con Python 3.13 instalado, abre la terminal en la carpeta del proyecto y ejecuta estos comandos. La creación del entorno y la instalación de dependencias solo hacen falta la primera vez.
+Con Python 3.13 instalado, abre una terminal en la carpeta del proyecto. Los dos primeros comandos se ejecutan solo la primera vez. Para las siguientes, basta con el último.
+
+### macOS o Linux
 
 ```bash
 python3.13 -m venv .venv
@@ -12,7 +14,17 @@ python3.13 -m venv .venv
 ./.venv/bin/python app.py
 ```
 
-Abre [el panel](http://127.0.0.1:8080) y deja la terminal abierta. Para detener la aplicación, pulsa **Control + C**. El archivo `invernadero.db` se crea automáticamente al arrancar. Si ya existe, se conserva su historial.
+### Windows (PowerShell)
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py
+```
+
+En cualquiera de los tres sistemas, abre [el panel](http://127.0.0.1:8080) y deja la terminal abierta. Para detener la aplicación, pulsa **Control + C**.
+
+El archivo `invernadero.db` se crea automáticamente al arrancar. Si ya existe, se conserva su historial.
 
 ## Qué se puede hacer desde el panel
 
