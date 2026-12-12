@@ -4,7 +4,7 @@ Aplicación web en Python para simular y controlar la temperatura, la humedad de
 
 ## Cómo ejecutar el proyecto
 
-Con Python 3.13 instalado, abre una terminal en la carpeta del proyecto. Los dos primeros comandos se ejecutan solo la primera vez. Para las siguientes, basta con el último.
+Con Python 3.13 instalado, abre una terminal en la carpeta del proyecto. La creación del entorno virtual y la instalación de dependencias solo hacen falta la primera vez.
 
 ### macOS o Linux
 
@@ -22,9 +22,7 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe app.py
 ```
 
-En cualquiera de los tres sistemas, abre [el panel](http://127.0.0.1:8080) y deja la terminal abierta. Para detener la aplicación, pulsa **Control + C**.
-
-El archivo `invernadero.db` se crea automáticamente al arrancar. Si ya existe, se conserva su historial.
+En cualquiera de los tres sistemas, abre [el panel](http://127.0.0.1:8080) y deja la terminal abierta. Para detener la aplicación, pulsa **Control + C**. El archivo `invernadero.db` se crea automáticamente al arrancar. Si ya existe, se conserva su historial.
 
 ## Qué se puede hacer desde el panel
 
@@ -54,10 +52,40 @@ El archivo `invernadero.db` se crea automáticamente al arrancar. Si ya existe, 
 classDiagram
     class Sensor {
         <<abstract>>
+        -float _valor
+        +valor
+        +fijar(valor)
         +medir(equipo_activo)
         +variacion(equipo_activo)
     }
+    class SensorTemperatura {
+        +variacion(equipo_activo)
+    }
+    class SensorHumedad {
+        +variacion(equipo_activo)
+    }
+    class SensorLuz {
+        +cambiar_luz_exterior(valor)
+        +variacion(equipo_activo)
+    }
+    class RangosSensor {
+        +float optimo
+        +float ideal_min
+        +float ideal_max
+        +float critico_min
+        +float critico_max
+        +estado(valor)
+        +es_critico(valor)
+        +posicion(valor)
+    }
+    class Horario {
+        +str desde
+        +str hasta
+        +permite(momento)
+    }
     class SistemaAutomatico {
+        -bool _activo
+        +activo
         +configurar(encendido, apagado, horario)
         +evaluar(momento, manual)
     }
@@ -65,6 +93,7 @@ classDiagram
         +ciclo()
         +guardar_perfil(nombre, rangos)
         +iniciar_riego_manual(segundos)
+        +detener_riego_manual()
     }
     class BaseDatos {
         +registrar_ciclo(momento, sistemas, cambios)
@@ -75,9 +104,9 @@ classDiagram
     Sensor <|-- SensorTemperatura
     Sensor <|-- SensorHumedad
     Sensor <|-- SensorLuz
-    Sensor --> RangosSensor
-    SistemaAutomatico --> Sensor
-    SistemaAutomatico *-- Horario
+    Sensor --> "1" RangosSensor
+    SistemaAutomatico --> "1" Sensor
+    SistemaAutomatico --> "1" Horario
     Invernadero "1" *-- "3" SistemaAutomatico
-    Invernadero --> BaseDatos
+    Invernadero --> "1" BaseDatos
 ```
