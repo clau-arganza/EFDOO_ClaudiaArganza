@@ -1,3 +1,81 @@
+from importlib.util import find_spec
+from pathlib import Path
+import os
+import shutil
+import subprocess
+import sys
+
+
+def preparar_entorno():
+    # Si VS Code ya ha elegido un Python 3.13 con NiceGUI, se usa ese.
+    if sys.version_info[:2] == (3, 13) and find_spec("nicegui") is not None:
+        return
+
+    proyecto = Path(__file__).resolve().parent
+    entorno = proyecto / ".venv"
+    python_entorno = (
+        entorno / "Scripts" / "python.exe"
+        if os.name == "nt"
+        else entorno / "bin" / "python"
+    )
+
+    # Busca Python 3.13 aunque el botón Run haya arrancado otro Python.
+    if sys.version_info[:2] == (3, 13):
+        python_base = [sys.executable]
+    elif os.name == "nt" and shutil.which("py"):
+        python_base = ["py", "-3.13"]
+    elif shutil.which("python3.13"):
+        python_base = ["python3.13"]
+    else:
+        raise SystemExit("Instala Python 3.13 y vuelve a ejecutar app.py.")
+
+    comprobacion = [
+        "-c",
+        "import sys; sys.exit(sys.version_info[:2] != (3, 13))",
+    ]
+
+    try:
+        if not python_entorno.exists():
+            print("Preparando el entorno del invernadero...", flush=True)
+            subprocess.run(
+                [*python_base, "-m", "venv", str(entorno)],
+                check=True,
+            )
+
+        version = subprocess.run([str(python_entorno), *comprobacion])
+        if version.returncode != 0:
+            raise SystemExit(
+                "El entorno .venv de este proyecto debe crearse con Python 3.13."
+            )
+
+        print("Comprobando las dependencias del invernadero...", flush=True)
+        subprocess.run(
+            [
+                str(python_entorno), "-m", "pip", "install",
+                "-r", str(proyecto / "requirements.txt"),
+            ],
+            check=True,
+        )
+
+        # Vuelve a lanzar app.py con el intérprete que acaba de preparar.
+        subprocess.run(
+            [str(python_entorno), str(proyecto / "app.py")],
+            cwd=proyecto,
+            check=True,
+        )
+        raise SystemExit(0)
+
+    except KeyboardInterrupt:
+        raise SystemExit(0)
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise SystemExit(
+            "No se pudo arrancar el invernadero. "
+            "Comprueba que Python 3.13 está instalado y que hay conexión a internet."
+        ) from error
+
+
+if __name__ == "__main__":
+    preparar_entorno()
 import asyncio
 from datetime import datetime
 import logging
@@ -1264,4 +1342,9 @@ def panel():
 
 
 if __name__ == "__main__":
-    ui.run(title="Invernadero inteligente", port=8080, reload=False)
+    ui.run(
+        title="Invernadero inteligente",
+        port=8080,
+        reload=False,
+        show=True,
+    )
