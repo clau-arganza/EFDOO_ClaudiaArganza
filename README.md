@@ -4,25 +4,29 @@ Aplicación web en Python para simular y controlar la temperatura, la humedad de
 
 ## Cómo ejecutar el proyecto
 
-Con Python 3.13 instalado, abre una terminal en la carpeta del proyecto. La creación del entorno virtual y la instalación de dependencias solo hacen falta la primera vez.
+Se necesita **Python 3.13**. La primera ejecución requiere conexión a internet si todavía hay que instalar NiceGUI.
 
-### macOS o Linux
+1. Abre la carpeta del proyecto en Visual Studio Code.
+2. Abre `app.py` y pulsa **▶ Run Python File**.
+3. Si faltan dependencias, el programa prepara el entorno `.venv` e instala las que figuran en `requirements.txt`. Cuando termine, iniciará la aplicación y abrirá la web en el navegador.
+
+Si la pestaña no se abre automáticamente, entra en [el panel del invernadero](http://127.0.0.1:8080).
+
+### Ejecutar desde la terminal
+
+Desde la carpeta del proyecto, en **macOS o Linux**:
 
 ```bash
-python3.13 -m venv .venv
-./.venv/bin/python -m pip install -r requirements.txt
-./.venv/bin/python app.py
+python3.13 app.py
 ```
 
-### Windows (PowerShell)
+En **Windows**:
 
 ```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe app.py
+py -3.13 app.py
 ```
 
-En cualquiera de los tres sistemas, abre [el panel](http://127.0.0.1:8080) y deja la terminal abierta. Para detener la aplicación, pulsa **Control + C**. El archivo `invernadero.db` se crea automáticamente al arrancar. Si ya existe, se conserva su historial.
+Deja la terminal abierta mientras uses la web. Para detener la aplicación, pulsa **Control + C**. El archivo `invernadero.db` se crea automáticamente al arrancar. Si ya existe, se conserva su historial.
 
 ## Qué se puede hacer desde el panel
 
